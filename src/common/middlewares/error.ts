@@ -16,7 +16,7 @@ export const isJsonString = (str: string) => {
   return true;
 };
 
-export const errorMiddleware = (app: Elysia) => {
+export const error = (app: Elysia) => {
   return app.onError(async ({ status, error, code, set }) => {
     const type = Number(status) >= 500 ? "server_error" : "client_error";
     const errors: Array<Error> = [];

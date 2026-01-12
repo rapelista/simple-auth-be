@@ -1,6 +1,6 @@
 import openapi from "@elysiajs/openapi";
 import Elysia from "elysia";
-import { response } from "../common/middlewares/data-response";
+import { response } from "../common/middlewares/response";
 import { authRoutes } from "./auth";
 
 export const apiRoutes = new Elysia({
@@ -8,6 +8,8 @@ export const apiRoutes = new Elysia({
 })
   .use(
     openapi({
+      path: "/iqro",
+
       documentation: {
         components: {
           securitySchemes: {
