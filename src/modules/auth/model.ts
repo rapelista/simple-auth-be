@@ -1,4 +1,5 @@
 import { t } from "elysia";
+import { UserModel } from "../user/model";
 
 export const LoginBodyModel = t.Object({
   email: t.String({
@@ -13,4 +14,21 @@ export const LoginBodyModel = t.Object({
   }),
 });
 
+export const LoginResponseModel = t.Object({
+  accessToken: t.String(),
+  refreshToken: t.String(),
+});
+
+export const MeResponseModel = t.Omit(UserModel, ["password"]);
+
+export const RefreshTokenBodyModel = t.Pick(LoginResponseModel, [
+  "refreshToken",
+]);
+
 export type LoginBody = typeof LoginBodyModel.static;
+
+export type LoginResponse = typeof LoginResponseModel.static;
+
+export type MeResponse = typeof MeResponseModel.static;
+
+export type RefreshTokenBody = typeof RefreshTokenBodyModel.static;

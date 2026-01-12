@@ -2,11 +2,11 @@ import jwt from "@elysiajs/jwt";
 import Elysia from "elysia";
 import { User } from "../../modules/user/model";
 
-type Token = Omit<User, "password"> & {
+export type Claims = Omit<User, "password"> & {
   iat: number;
 };
 
-export const auth = (app: Elysia) => {
+export const authentication = (app: Elysia) => {
   return app
     .use(
       jwt({
@@ -23,7 +23,7 @@ export const auth = (app: Elysia) => {
       }
 
       return {
-        user: parsed as Token,
+        claims: parsed as Claims,
       };
     });
 };

@@ -1,5 +1,6 @@
 import openapi from "@elysiajs/openapi";
 import Elysia from "elysia";
+import { response } from "../common/middlewares/data-response";
 import { authRoutes } from "./auth";
 
 export const apiRoutes = new Elysia({
@@ -10,19 +11,17 @@ export const apiRoutes = new Elysia({
       documentation: {
         components: {
           securitySchemes: {
-            BearerAuth: {
+            Bearer: {
               type: "http",
               scheme: "bearer",
-              bearerFormat: "JWT", // Optional, provides more context
-            },
-            BasicAuth: {
-              type: "http",
-              scheme: "basic",
+              bearerFormat: "JWT",
             },
           },
         },
+
+        security: [{ Bearer: [] }],
       },
-    })
+    }).use(response)
   )
   .group("/v1", (app) => {
     return app.use(authRoutes);
