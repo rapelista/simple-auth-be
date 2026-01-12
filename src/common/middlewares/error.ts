@@ -1,4 +1,10 @@
-import Elysia, { NotFoundError, ValidationError } from "elysia";
+import Elysia, {
+  ElysiaCustomStatusResponse,
+  InvertedStatusMap,
+  NotFoundError,
+  StatusMap,
+  ValidationError,
+} from "elysia";
 import { Error } from "../models/error";
 
 export const isJsonString = (str: string) => {
@@ -11,13 +17,12 @@ export const isJsonString = (str: string) => {
 };
 
 export const errorMiddleware = (app: Elysia) => {
-  return app.onError(async (context) => {
-    const status = Number(context.status);
-    const type = status >= 500 ? "server_error" : "client_error";
+  return app.onError(async ({ status, error, code, set }) => {
+    const type = Number(status) >= 500 ? "server_error" : "client_error";
     const errors: Array<Error> = [];
 
-    if (context.error instanceof ValidationError) {
-      context.error.all.forEach((error) => {
+    if (error instanceof ValidationError) {
+      error.all.forEach((error) => {
         if ("path" in error) {
           errors.push({
             attr: error.path,
@@ -28,14 +33,22 @@ export const errorMiddleware = (app: Elysia) => {
       });
     }
 
-    if (context.error instanceof NotFoundError) {
+    if (error instanceof NotFoundError) {
       errors.push({
         attr: null,
         detail:
-          context.error.message === "NOT_FOUND"
-            ? "Resource not found."
-            : context.error.message,
-        code: context.error.code.toLowerCase(),
+          error.message === "NOT_FOUND" ? "Resource not found." : error.message,
+        code: error.code.toLowerCase(),
+      });
+    }
+
+    if (error instanceof ElysiaCustomStatusResponse) {
+      set.status = code as keyof StatusMap;
+
+      errors.push({
+        attr: null,
+        detail: error.response,
+        code: InvertedStatusMap[code as keyof typeof InvertedStatusMap],
       });
     }
 
